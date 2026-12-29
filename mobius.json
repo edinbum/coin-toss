@@ -1,0 +1,24 @@
+{
+  "id": "coin-toss",
+  "name": "Coin Toss",
+  "version": "0.1.0",
+  "description": "Toss a coin and keep count of heads and tails.",
+  "entry": "index.jsx",
+  "icon": "icon.png",
+  "offline_capable": false,
+  "permissions": {},
+  "source_files": [],
+  "store": {
+    "tagline": "Heads or tails? Toss a coin and find out.",
+    "description": "Tap the coin and watch it flip. Coin Toss shows heads or tails and counts both until you start over or close the app. It keeps nothing and sends nothing.",
+    "screenshots": [
+      {
+        "src": "static/store/toss.png",
+        "alt": "A silver coin showing T for tails, with a count of 1 heads and 4 tails",
+        "label": "Toss and keep count"
+      }
+    ],
+    "category": "everyday"
+  },
+  "license": "MIT"
+}
