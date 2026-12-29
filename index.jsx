@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AppShell, AppHeader, ContentContainer, Button } from '@mobius/ui'
 
 const FLIP_MS = 1100
+const RECENT_SHOWN = 10
 
 const CSS = `
   .ct-stage {
@@ -35,11 +36,19 @@ const CSS = `
   }
   .ct-result { margin: 0; min-height: 40px; font-size: 32px; line-height: 40px; font-weight: 700; color: var(--text); }
   .ct-tally { margin: 0; min-height: 24px; font-size: 16px; line-height: 24px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .ct-recent { display: flex; justify-content: center; gap: 6px; min-height: 24px; margin: 12px 0 0; padding: 0; list-style: none; }
+  .ct-recent li {
+    display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+    font-size: 12px; font-weight: 700;
+  }
+  .ct-recent .is-heads { background: #f5bf3c; color: #6b4300; } /* mobius-ui: allow */
+  .ct-recent .is-tails { background: #c5ccd6; color: #3d4654; } /* mobius-ui: allow */
   .ct-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
   @media (max-height: 520px) {
     .ct-stage { gap: 10px; min-height: 0; padding: 0; }
     .ct-coin-button { width: 112px; height: 112px; }
     .ct-face { font-size: 46px; }
+    .ct-recent { margin-top: 6px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .ct-coin { transition: none; }
@@ -55,7 +64,7 @@ export default function App() {
   const [side, setSide] = useState(null)
   const [turn, setTurn] = useState(0)
   const [flipping, setFlipping] = useState(false)
-  const [tally, setTally] = useState({ heads: 0, tails: 0 })
+  const [tosses, setTosses] = useState([])
   const timer = useRef(null)
 
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -69,7 +78,7 @@ export default function App() {
     setFlipping(true)
     timer.current = setTimeout(() => {
       setSide(next)
-      setTally((now) => ({ ...now, [next]: now[next] + 1 }))
+      setTosses((now) => [...now, next])
       setFlipping(false)
     }, still ? 0 : FLIP_MS)
   }
@@ -77,10 +86,12 @@ export default function App() {
   function startOver() {
     setSide(null)
     setTurn(0)
-    setTally({ heads: 0, tails: 0 })
+    setTosses([])
   }
 
-  const total = tally.heads + tally.tails
+  const total = tosses.length
+  const heads = tosses.filter((toss) => toss === 'heads').length
+  const firstShown = Math.max(0, total - RECENT_SHOWN)
   const result = flipping ? 'Flipping…' : side === 'heads' ? 'Heads' : side === 'tails' ? 'Tails' : 'Heads or tails?'
 
   return (
@@ -98,7 +109,12 @@ export default function App() {
           </button>
           <div>
             <p className="ct-result" role="status">{result}</p>
-            <p className="ct-tally">{total ? `Heads ${tally.heads} · Tails ${tally.tails}` : 'Tap the coin to find out.'}</p>
+            <p className="ct-tally">{total ? `Heads ${heads} · Tails ${total - heads}` : 'Tap the coin to find out.'}</p>
+            <ol className="ct-recent" aria-label="Last tosses, newest last">
+              {tosses.slice(firstShown).map((toss, index) => (
+                <li key={firstShown + index} className={`is-${toss}`} aria-label={toss}>{toss === 'heads' ? 'H' : 'T'}</li>
+              ))}
+            </ol>
           </div>
           <div className="ct-actions">
             <Button variant="strong" size="lg" onClick={flip}>Toss</Button>
